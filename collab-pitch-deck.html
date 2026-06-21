@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Collaboration · Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D1A15;
+    --paper:#F1F3EE;
+    --card:#FFFFFF;
+    --ocean:#0C6B62;
+    --ocean-deep:#08433D;
+    --sand:#C68A3E;
+    --sand-soft:#F4E9D8;
+    --ocean-soft:#E0EEEB;
+    --muted:#5E6B64;
+    --line:#DCE1DA;
+    --line-dark:#1E443E;
+    --display:'Space Grotesk',sans-serif;
+    --body:'Inter',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);font-family:var(--body);color:var(--ink);
+    -webkit-font-smoothing:antialiased;min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;
+  }
+
+  .stage{
+    position:relative;width:100%;max-width:1120px;height:min(82vh,700px);
+    border-radius:20px;overflow:hidden;border:1px solid var(--line);
+    box-shadow:0 24px 60px -28px rgba(13,26,21,.4);background:var(--card);
+  }
+  .slide{
+    position:absolute;inset:0;padding:clamp(28px,5vw,64px);
+    display:flex;flex-direction:column;justify-content:center;
+    opacity:0;visibility:hidden;transform:translateY(8px);
+    transition:opacity .45s ease,transform .45s ease,visibility .45s;
+    overflow-y:auto;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .slide--dark{background:var(--ocean-deep);color:#EAF2F0}
+  .slide--ocean{background:var(--ocean);color:#EAF2F0}
+
+  /* chrome */
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ocean);margin-bottom:20px}
+  .slide--dark .eyebrow,.slide--ocean .eyebrow{color:var(--sand)}
+  .sno{position:absolute;top:clamp(22px,4vw,40px);right:clamp(22px,4vw,40px);font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .slide--dark .sno,.slide--ocean .sno{color:rgba(234,242,240,.55)}
+
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,5.6vw,60px);line-height:1.02;letter-spacing:-.025em}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(24px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin-bottom:20px}
+  .lead{font-size:clamp(15px,1.7vw,19px);color:var(--muted);max-width:60ch;line-height:1.55}
+  .slide--dark .lead,.slide--ocean .lead{color:rgba(234,242,240,.82)}
+  p{font-size:clamp(14px,1.5vw,16px);line-height:1.6}
+
+  .cover-foot{position:absolute;left:clamp(28px,5vw,64px);bottom:clamp(28px,5vw,56px);font-family:var(--mono);font-size:13px;color:rgba(234,242,240,.7);letter-spacing:.02em}
+  .cover-foot b{color:#fff;font-weight:600}
+  .accent{color:var(--sand)}
+
+  /* bio */
+  .bio-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:8px}
+  .bio-row{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+  .bio-row:first-child{border-top:none}
+  .bio-row .k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ocean);min-width:104px;padding-top:3px}
+  .bio-row .v{font-size:15px;line-height:1.5}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:6px}
+  .metric{background:var(--ocean-soft);border-radius:14px;padding:20px 22px}
+  .metric .n{font-family:var(--display);font-weight:700;font-size:clamp(26px,3.4vw,38px);color:var(--ocean);letter-spacing:-.02em}
+  .metric .l{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:4px}
+
+  /* content list */
+  .clist{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+  .citem{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .citem .t{font-family:var(--display);font-weight:600;font-size:17px;margin-bottom:5px}
+  .citem .d{font-size:13.5px;color:var(--muted);line-height:1.5}
+
+  /* exchange */
+  .exch{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,34px);align-items:center;margin-top:14px}
+  .exch-col{background:rgba(255,255,255,.06);border:1px solid var(--line-dark);border-radius:16px;padding:22px 24px}
+  .exch-col h3{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sand);margin-bottom:14px}
+  .exch-col ul{list-style:none}
+  .exch-col li{font-size:15px;padding:7px 0;padding-left:18px;position:relative;color:#EAF2F0}
+  .exch-col li:before{content:"";position:absolute;left:0;top:14px;width:6px;height:6px;border-radius:50%;background:var(--sand)}
+  .swap{font-family:var(--display);font-size:30px;color:var(--sand);text-align:center}
+  @media(max-width:640px){.exch{grid-template-columns:1fr}.swap{transform:rotate(90deg)}}
+
+  /* packages */
+  .packs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+  .pack{border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px}
+  .pack.feature{border-color:var(--ocean);box-shadow:0 0 0 1px var(--ocean)}
+  .pack .tier{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ocean)}
+  .pack .give{font-family:var(--display);font-weight:600;font-size:18px}
+  .pack .badge{align-self:flex-start;font-family:var(--mono);font-size:10px;background:var(--ocean);color:#fff;padding:3px 8px;border-radius:6px;letter-spacing:.04em}
+  .pack ul{list-style:none;margin-top:6px}
+  .pack li{font-size:13px;color:var(--muted);padding:4px 0 4px 16px;position:relative;line-height:1.4}
+  .pack li:before{content:"+";position:absolute;left:0;color:var(--sand);font-weight:600}
+  @media(max-width:760px){.packs,.clist,.metrics{grid-template-columns:1fr}}
+
+  /* value */
+  .vals{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:8px}
+  .val{display:flex;gap:13px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line-dark)}
+  .val .num{font-family:var(--mono);font-size:13px;color:var(--sand);padding-top:2px}
+  .val .vt{font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:3px;color:#fff}
+  .val .vd{font-size:13.5px;color:rgba(234,242,240,.78);line-height:1.5}
+  @media(max-width:640px){.vals{grid-template-columns:1fr}}
+
+  /* portfolio */
+  .links{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .plink{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:15px 18px}
+  .plink .pl{font-family:var(--display);font-weight:600;font-size:16px}
+  .plink .ph{font-family:var(--mono);font-size:13px;color:var(--ocean)}
+
+  /* cta */
+  .cta-contacts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+  .chip{font-family:var(--mono);font-size:13px;border:1px solid var(--line-dark);border-radius:10px;padding:10px 14px;color:#EAF2F0}
+  .chip b{color:var(--sand);font-weight:500}
+
+  /* controls */
+  .controls{display:flex;align-items:center;gap:16px;margin-top:20px}
+  .nav{font-family:var(--mono);font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    width:44px;height:44px;border-radius:50%;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+  .nav:hover{border-color:var(--ocean);color:var(--ocean)}
+  .nav:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .nav:disabled{opacity:.3;cursor:default}
+  .dots{display:flex;gap:8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--line);border:none;cursor:pointer;padding:0;transition:all .2s}
+  .dot.active{background:var(--ocean);width:22px;border-radius:5px}
+  .counter{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:54px;text-align:center}
+
+  @media(prefers-reduced-motion:reduce){.slide{transition:opacity .15s}*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- 1 · COVER -->
+  <section class="slide slide--dark active">
+    <span class="sno">01 / 10</span>
+    <div class="eyebrow">Proposal · Content Collaboration</div>
+    <h1>Real work.<br>Real audience.<br><span class="accent">Filmed in Bali.</span></h1>
+    <p class="lead" style="margin-top:22px">A two-week remote-work content series across Bali — June to July 2026 — and an invitation to be part of it, whether you run a café, a hotel, or a tech brand.</p>
+    <div class="cover-foot"><b>Gema Antika Hariadi · Mas Gem</b> · Software Engineer &amp; Creator · @gemaantikahr</div>
+  </section>
+
+  <!-- 2 · WHO -->
+  <section class="slide">
+    <span class="sno">02 / 10</span>
+    <div class="eyebrow">Who you'd be working with</div>
+    <h2>I build software — and I build an audience while doing it.</h2>
+    <div class="bio-grid">
+      <div class="bio-row"><div class="k">Day job</div><div class="v">Senior full-stack engineer, 5+ years. Founder of TrimHub.id, a SaaS platform for barbershops.</div></div>
+      <div class="bio-row"><div class="k">Creator</div><div class="v">I make short-form content for junior developers and people building a career in tech — practical, honest, build-in-public.</div></div>
+      <div class="bio-row"><div class="k">Community</div><div class="v">I lead Lombok Product Engineer, a regional developer community, and speak at workshops.</div></div>
+      <div class="bio-row"><div class="k">How I travel</div><div class="v">Remote-first. I work full days from cafés, stays, ferries and beaches — running on the gear I carry — exactly the life your customers aspire to.</div></div>
+    </div>
+  </section>
+
+  <!-- 3 · AUDIENCE -->
+  <section class="slide">
+    <span class="sno">03 / 10</span>
+    <div class="eyebrow">The reach</div>
+    <h2>Reach that goes far beyond the follower count.</h2>
+    <div class="metrics">
+      <div class="metric"><div class="n">11M</div><div class="l">Reel views</div></div>
+      <div class="metric"><div class="n">6.8M</div><div class="l">Accounts reached</div></div>
+      <div class="metric"><div class="n">1.1M</div><div class="l">Likes</div></div>
+      <div class="metric"><div class="n">169K</div><div class="l">Saves</div></div>
+    </div>
+    <p class="lead" style="margin-top:18px">Aggregated across 70 recent Reels — plus 168K shares and 71K reposts. Behind the reach: 51,000+ followers across Instagram and TikTok, a bilingual (EN + ID) tech and remote-work audience that buys the gear and books the stays it sees.</p>
+  </section>
+
+  <!-- 4 · ANGLE -->
+  <section class="slide slide--ocean">
+    <span class="sno">04 / 10</span>
+    <div class="eyebrow">The angle</div>
+    <h2>I show the real remote-work life — the places and the gear.</h2>
+    <p class="lead">Most Bali content is sunsets and smoothie bowls. Mine is the real working day: the café with fast wifi, the stay you can actually focus in, the power bank that survives a full day of coding off-grid. When I feature you, thousands of remote workers and developers see <span class="accent">a genuine recommendation from someone who lives the way they want to</span> — not a staged ad.</p>
+  </section>
+
+  <!-- 5 · WHAT I CREATE -->
+  <section class="slide">
+    <span class="sno">05 / 10</span>
+    <div class="eyebrow">Deliverables</div>
+    <h2>What I create.</h2>
+    <div class="clist">
+      <div class="citem"><div class="t">Short-form video</div><div class="d">Reels &amp; TikToks — the room, the workspace, the morning routine, the view. Vertical, native, made to travel.</div></div>
+      <div class="citem"><div class="t">Reusable clips</div><div class="d">Short raw clips and stills pulled from the video — yours to repost on your own channels.</div></div>
+      <div class="citem"><div class="t">Stories &amp; tags</div><div class="d">Real-time stories with tags and a direct link — to your booking page, menu, or product.</div></div>
+      <div class="citem"><div class="t">Honest review</div><div class="d">A genuine on-camera recommendation (and a Google review for venues) — trust is the whole point.</div></div>
+    </div>
+  </section>
+
+  <!-- 6 · EXCHANGE -->
+  <section class="slide slide--dark">
+    <span class="sno">06 / 10</span>
+    <div class="eyebrow">The proposal</div>
+    <h2 style="color:#fff">A simple, fair exchange.</h2>
+    <div class="exch">
+      <div class="exch-col">
+        <h3>You provide</h3>
+        <ul>
+          <li>A stay, a space, or a product</li>
+          <li>Access to feature it on the trip</li>
+          <li>A quick brief on what to highlight</li>
+        </ul>
+      </div>
+      <div class="swap">⇄</div>
+      <div class="exch-col">
+        <h3>I deliver</h3>
+        <ul>
+          <li>Content made for your market</li>
+          <li>Full usage rights to repost</li>
+          <li>Deliverables agreed in writing</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:18px">Café, hotel, or tech brand — the model is the same: real content for the cost of a stay, a pass, or a product.</p>
+  </section>
+
+  <!-- 7 · PACKAGES -->
+  <section class="slide">
+    <span class="sno">07 / 10</span>
+    <div class="eyebrow">Pick what fits</div>
+    <h2>Three ways to collaborate.</h2>
+    <div class="packs">
+      <div class="pack">
+        <div class="tier">Cafés &amp; Coworking</div>
+        <div class="give">Day pass or meal</div>
+        <ul><li>1 Reel or TikTok</li><li>1 story + tag</li><li>Google review</li></ul>
+      </div>
+      <div class="pack feature">
+        <span class="badge">Most popular</span>
+        <div class="tier">Hotels &amp; Stays</div>
+        <div class="give">1–2 night comp stay</div>
+        <ul><li>1–2 Reels</li><li>Story series + tag</li><li>Reusable clips + stills</li><li>Google review</li></ul>
+      </div>
+      <div class="pack">
+        <div class="tier">Tech &amp; Gadget Brands</div>
+        <div class="give">Product (power bank, charger, phone…)</div>
+        <ul><li>Review / integration Reel</li><li>Featured across trip content</li><li>Story + tag</li><li>Reusable clips</li></ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:16px"><strong style="color:var(--ocean)">One collaboration, every platform.</strong> Each video is posted across Instagram, TikTok, YouTube, Facebook &amp; Threads — one feature, five audiences.</p>
+  </section>
+
+  <!-- 8 · WHY -->
+  <section class="slide slide--ocean">
+    <span class="sno">08 / 10</span>
+    <div class="eyebrow">Why it works for you</div>
+    <h2 style="color:#fff">What you get out of it.</h2>
+    <div class="vals">
+      <div class="val"><div class="num">01</div><div><div class="vt">The right audience</div><div class="vd">Reach remote workers and developers — people who book work-friendly stays and buy the gear that powers their day.</div></div></div>
+      <div class="val"><div class="num">02</div><div><div class="vt">Content you own</div><div class="vd">Full usage rights — repost everything on your own channels, indefinitely.</div></div></div>
+      <div class="val"><div class="num">03</div><div><div class="vt">Low cost, low risk</div><div class="vd">A stay, pass, or product costs far less than a paid shoot or ad campaign.</div></div></div>
+      <div class="val"><div class="num">04</div><div><div class="vt">Bilingual reach</div><div class="vd">Content in English and Bahasa — international nomads and the domestic market.</div></div></div>
+    </div>
+  </section>
+
+  <!-- 9 · PORTFOLIO -->
+  <section class="slide">
+    <span class="sno">09 / 10</span>
+    <div class="eyebrow">See the work</div>
+    <h2>Recent content.</h2>
+    <div class="links">
+      <div class="plink"><span class="pl">Instagram · 37.2K</span><span class="ph">@gemaantikahr</span></div>
+      <div class="plink"><span class="pl">TikTok · 14.2K</span><span class="ph">@gemaantikahr</span></div>
+    </div>
+    <p class="lead" style="margin-top:18px">Drop in 2–3 of your best-performing remote-work or lifestyle posts here before sending, so they can see the work at a glance.</p>
+  </section>
+
+  <!-- 10 · CTA -->
+  <section class="slide slide--dark">
+    <span class="sno">10 / 10</span>
+    <div class="eyebrow">Let's make it</div>
+    <h1 style="font-size:clamp(28px,5vw,52px)">Want to be<br><span class="accent">part of the trip?</span></h1>
+    <p class="lead" style="margin-top:20px">I'm in Bali end of June through mid-July 2026 and lining up collaborations now. If the dates and fit work, let's talk deliverables.</p>
+    <div class="cta-contacts">
+      <span class="chip"><b>Email</b> &nbsp;gemaantikahr@gmail.com</span>
+      <span class="chip"><b>IG / TikTok</b> &nbsp;@gemaantikahr</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button class="nav" id="prev" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
+  <button class="nav" id="next" aria-label="Next slide">›</button>
+  <span class="counter" id="counter">01 / 10</span>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const counter = document.getElementById('counter');
+  let i = 0;
+  const pad = n => String(n+1).padStart(2,'0');
+
+  slides.forEach((_,idx)=>{
+    const d = document.createElement('button');
+    d.className='dot'+(idx===0?' active':'');
+    d.setAttribute('role','tab');
+    d.setAttribute('aria-label','Go to slide '+(idx+1));
+    d.addEventListener('click',()=>go(idx));
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function go(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach((s,idx)=>s.classList.toggle('active',idx===i));
+    dots.forEach((d,idx)=>d.classList.toggle('active',idx===i));
+    counter.textContent = pad(i)+' / '+slides.length;
+    prev.disabled = i===0;
+    next.disabled = i===slides.length-1;
+  }
+  prev.addEventListener('click',()=>go(i-1));
+  next.addEventListener('click',()=>go(i+1));
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight') go(i+1);
+    if(e.key==='ArrowLeft') go(i-1);
+  });
+  // touch swipe
+  let x0=null;
+  const stage=document.getElementById('stage');
+  stage.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(x0===null)return;
+    const dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>50) go(dx<0?i+1:i-1);
+    x0=null;
+  },{passive:true});
+  go(0);
+</script>
+</body>
+</html>
